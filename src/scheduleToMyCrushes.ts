@@ -2,49 +2,42 @@ import schedule from "node-schedule";
 import scheduleMessages, { type MessageSchedule } from "./scheduler";
 import generateAIMessage from "./generateAIMessage";
 import { Client } from "whatsapp-web.js";
-import fs from "fs";
-import path from "path";
+import Schedule from "./scheduleModel";
 
 const CRUSH_PHONE_NUMBERS = process.env.CRUSH_PHONE_NUMBERS
   ? process.env.CRUSH_PHONE_NUMBERS.split(",").map((num) => num.trim())
   : [];
 const GF_PHONE_NUMBER = process.env.GF_PHONE_NUMBER;
 
-// Path for the previous schedules file
-const previousSchedulesPath = path.join(__dirname, "previousSchedules.json");
-
 // Function to load previous schedules
 const loadPreviousSchedules = async (): Promise<MessageSchedule[]> => {
   try {
-    if (fs.existsSync(previousSchedulesPath)) {
-      const data = await fs.promises.readFile(previousSchedulesPath, "utf-8");
-      return JSON.parse(data);
-    }
-    return []; // Return an empty array if the file doesn't exist
+    const previousSchedules = await Schedule.find();
+    return previousSchedules;
   } catch (error) {
-    console.error("Failed to load previous schedules:", error);
+    console.error("Failed to load previous schedules from MongoDB:", error);
     return [];
   }
 };
 
-// Function to save current schedules
 const saveCurrentSchedules = async (schedules: MessageSchedule[]) => {
   try {
-    await fs.promises.writeFile(
-      previousSchedulesPath,
-      JSON.stringify(schedules, null, 2)
-    );
+    // Insert each schedule into MongoDB
+    for (const schedule of schedules) {
+      const newSchedule = new Schedule(schedule);
+      await newSchedule.save();
+    }
   } catch (error) {
-    console.error("Failed to save current schedules:", error);
+    console.error("Failed to save current schedules to MongoDB:", error);
   }
 };
 
 const clearPreviousSchedules = async () => {
   try {
-    await fs.promises.unlink(previousSchedulesPath);
-    console.log("Previous schedules cleared.");
+    await Schedule.deleteMany(); // Remove all previous schedules
+    console.log("Previous schedules cleared from MongoDB.");
   } catch (error) {
-    console.error("Failed to clear previous schedules:", error);
+    console.error("Failed to clear previous schedules from MongoDB:", error);
   }
 };
 
@@ -97,10 +90,9 @@ const generateAndScheduleMessagesForCrush = async (client: Client) => {
   }
 
   // Clear any existing jobs before scheduling new ones
-  schedule.gracefulShutdown().then(async () => {
-    scheduleMessages(client, phoneNumbers, schedules);
-    await saveCurrentSchedules([...previousSchedules, ...schedules]);
-  });
+  await schedule.gracefulShutdown();
+  scheduleMessages(client, phoneNumbers, schedules);
+  await saveCurrentSchedules([...previousSchedules, ...schedules]);
 };
 
 // Daily reset job to generate new prompts and schedule new messages at midnight
