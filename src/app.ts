@@ -1,0 +1,120 @@
+import dotenv from "dotenv";
+dotenv.config();
+import { Client, MessageTypes, RemoteAuth } from "whatsapp-web.js";
+import { MongoStore } from "wwebjs-mongo";
+import qrcode from "qrcode-terminal";
+import mongoose from "mongoose";
+// import generateAIChat from "./generateAIChat";
+import { saveMessage } from "./conversationHistory";
+import generateAndScheduleMessagesForCrush, {
+  setupDailyReset,
+} from "./scheduleToMyCrushes";
+import generateAIMessage from "./generateAIMessage";
+
+// Load environment variables
+const GF_PHONE_NUMBER = process.env.GF_PHONE_NUMBER;
+const CRUSH_PHONE_NUMBERS = process.env.CRUSH_PHONE_NUMBERS
+  ? process.env.CRUSH_PHONE_NUMBERS.split(",").map((num) => num.trim())
+  : [];
+const OTHER_NUMBERS = process.env.OTHER_NUMBERS
+  ? process.env.OTHER_NUMBERS.split(",").map((num) => num.trim())
+  : [];
+
+const AWAY_MODE_NUMBERS = [
+  GF_PHONE_NUMBER,
+  ...CRUSH_PHONE_NUMBERS,
+  ...OTHER_NUMBERS,
+]; // List of numbers to respond to in away mode
+
+// Define the WhatsApp client
+const client = new Client({
+  authStrategy: new RemoteAuth({
+    store: new MongoStore({ mongoose: mongoose }),
+    backupSyncIntervalMs: 300000,
+  }),
+});
+
+// Generate QR code for WhatsApp Web
+client.on("qr", (qr) => {
+  qrcode.generate(qr, { small: true });
+});
+
+// Once authenticated
+client.on("ready", async () => {
+  console.log("WhatsApp Client is ready!");
+
+  // Schedule today's messages when the client is ready
+  await generateAndScheduleMessagesForCrush(client);
+
+  // Set up daily reset to re-generate and schedule new messages at midnight
+  setupDailyReset(client);
+});
+
+let isAwayMode = true;
+client.on("message_create", async (message) => {
+  // Check if the message is from your number
+  if (message.fromMe) {
+    if (message.body.trim() === "/away") {
+      isAwayMode = true;
+      await message.reply(`Away Status: ${isAwayMode}`);
+      return;
+    } else if (message.body.trim() === "/online") {
+      isAwayMode = false;
+      await message.reply(`Away Status: ${isAwayMode}`);
+      return;
+    }
+  }
+});
+
+client.on("message", async (message) => {
+  // Check if the message is from a personal chat (not a group chat) ans not status
+  if (message.from.endsWith("@c.us")) {
+    const senderNumber = message.from.split("@")[0]; // Extract the number before '@c.us'
+    if (isAwayMode && AWAY_MODE_NUMBERS.includes(senderNumber)) {
+      if (message.type === MessageTypes.TEXT) {
+        // Save the received message to the conversation history
+        await saveMessage(senderNumber, { sender: "user", text: message.body });
+        const fallbackMessage =
+          senderNumber === GF_PHONE_NUMBER
+            ? "Babe, I'm busy right now. I'll get back to you later. Okay. Love you 💖"
+            : "I'm coming...";
+        // const aiResponse = await generateAIChat(
+        //   senderNumber,
+        //   message.body,
+        //   fallbackMessage
+        // );
+        const aiResponse = await generateAIMessage(
+          `Here is a message from my contact on my WhatsApp. Please reply casually in a conversational way Let d person think it is me and not AI. The response shouldnt be so long: "${message.body}"`,
+          fallbackMessage
+        );
+        // Send the AI-generated response back to the sender
+        await client.sendMessage(message.from, aiResponse);
+      } else {
+        await client.sendMessage(message.from, "Uhmm..");
+      }
+    }
+  }
+});
+
+// Listen for remote session saved event
+client.on("remote_session_saved", () => {
+  console.log(
+    "WhatsApp session has been successfully saved to the remote database."
+  );
+});
+
+const startApp = async () => {
+  if (!process.env.MONGODB_URI) {
+    console.error("Error: MONGODB_URI environment variable is not set.");
+    process.exit(1);
+  }
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
+    await client.initialize(); // Initialize the client after successful MongoDB connection
+  } catch (error) {
+    console.error("Error connecting to MongoDB:", error);
+    process.exit(1); // Exit the process if there's a MongoDB connection error
+  }
+};
+
+startApp();

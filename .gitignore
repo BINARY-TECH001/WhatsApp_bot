@@ -1,0 +1,16 @@
+# Dependency directories
+node_modules/
+
+# Environment variables
+.env
+
+# Production build files
+dist/
+build/
+
+#auth 
+.wwebjs_auth/
+.wwebjs_cache/
+
+conversationHistory.json
+previousSchedules.json
