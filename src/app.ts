@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import { Client, MessageTypes, RemoteAuth } from "whatsapp-web.js";
 import { MongoStore } from "wwebjs-mongo";
-import qrcode from "qrcode-terminal";
+import qrcode from "qrcode";
 import mongoose from "mongoose";
 // import generateAIChat from "./generateAIChat";
 import { saveMessage } from "./conversationHistory";
@@ -10,6 +10,7 @@ import generateAndScheduleMessagesForCrush, {
   setupDailyReset,
 } from "./scheduleToMyCrushes";
 import generateAIMessage from "./generateAIMessage";
+import sendEmailWithQRCode from "./sendEmailQR";
 
 // Load environment variables
 const GF_PHONE_NUMBER = process.env.GF_PHONE_NUMBER;
@@ -35,8 +36,10 @@ const client = new Client({
 });
 
 // Generate QR code for WhatsApp Web
-client.on("qr", (qr) => {
-  qrcode.generate(qr, { small: true });
+client.on("qr", async (qr) => {
+  const qrCodePath = `./qrcode.png`;
+  await qrcode.toFile(qrCodePath, qr);
+  await sendEmailWithQRCode(qrCodePath);
 });
 
 // Once authenticated
