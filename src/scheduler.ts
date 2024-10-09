@@ -32,7 +32,7 @@ const scheduleMessages = (
   // Display the first 3 numbers and add "..." if more than 3 numbers
   const displayedNumbers =
     numbers.length > 3
-      ? `${numbers.slice(0, 3).join(", ")} and more`
+      ? `${numbers.slice(0, 3).join(", ")} and ${numbers.length - 3} more`
       : numbers.join(", ");
 
   console.log(

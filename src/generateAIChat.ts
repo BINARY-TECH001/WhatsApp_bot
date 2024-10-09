@@ -15,16 +15,13 @@ const generateAIChat = async (
     parts: [{ text: message.text }],
   }));
 
-  // Add the user's new message to the history
-  // conversationHistory.push({ role: "user", parts: [{ text: userMessage }] });
-
   // Initialize the chat with the conversation history
   const chat = model.startChat({ history: historyForAI });
 
   try {
     // Send the user's message to the AI and get a response
     const result = await chat.sendMessage(
-      `Here is a message from a contact on my WhatsApp. Please reply casually and not like an AI: ${userMessage}`
+      `Here is a the message from a contact on my WhatsApp. Please reply casually and not like an AI: ${userMessage}`
     );
 
     // Add the AI's response to the conversation history

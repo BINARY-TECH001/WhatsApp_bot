@@ -89,10 +89,14 @@ const generateAndScheduleMessagesForCrush = async (client: Client) => {
     }
   }
 
-  // Clear any existing jobs before scheduling new ones
-  await schedule.gracefulShutdown();
-  scheduleMessages(client, phoneNumbers, schedules);
-  await saveCurrentSchedules([...previousSchedules, ...schedules]);
+  try {
+    // Clear any existing jobs before scheduling new ones
+    await schedule.gracefulShutdown();
+    scheduleMessages(client, phoneNumbers, schedules);
+    await saveCurrentSchedules([...previousSchedules, ...schedules]);
+  } catch (error) {
+    console.error("Error during graceful shutdown:", error);
+  }
 };
 
 // Daily reset job to generate new prompts and schedule new messages at midnight

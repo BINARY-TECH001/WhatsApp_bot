@@ -1,17 +1,17 @@
-import express from "express";
 import dotenv from "dotenv";
 dotenv.config();
 import { Client, MessageTypes, RemoteAuth } from "whatsapp-web.js";
 import { MongoStore } from "wwebjs-mongo";
 import qrcode from "qrcode";
 import mongoose from "mongoose";
-// import generateAIChat from "./generateAIChat";
-// import { saveMessage } from "./conversationHistory";
+import generateAIChat from "./generateAIChat";
+import { saveMessage } from "./conversationHistory";
 import generateAndScheduleMessagesForCrush, {
   setupDailyReset,
 } from "./scheduleToMyCrushes";
 import generateAIMessage from "./generateAIMessage";
 import sendEmailWithQRCode from "./sendEmailQR";
+import logBotSentMessage from "./logBotSentMessage";
 
 // Load environment variables
 const GF_PHONE_NUMBER = process.env.GF_PHONE_NUMBER;
@@ -49,8 +49,12 @@ client.on("authenticated", () => {
 client.on("qr", async (qr) => {
   if (!isAuthenticated) {
     const qrCodePath = `./qrcode.png`;
-    await qrcode.toFile(qrCodePath, qr);
-    await sendEmailWithQRCode(qrCodePath);
+    try {
+      await qrcode.toFile(qrCodePath, qr);
+      await sendEmailWithQRCode(qrCodePath);
+    } catch (error) {
+      console.error("Error generating QR file:", error);
+    }
   }
 });
 
@@ -66,16 +70,21 @@ client.on("ready", async () => {
 });
 
 client.on("message_create", async (message) => {
+  // console.log(message);
   // Check if the message is from your number
-  if (message.fromMe) {
-    if (message.body.trim().toLowerCase() === "/away") {
-      isAwayMode = true;
-      await message.reply(`Away Status: ${isAwayMode}`);
-      return;
-    } else if (message.body.trim().toLowerCase() === "/online") {
-      isAwayMode = false;
-      await message.reply(`Away Status: ${isAwayMode}`);
-      return;
+  if (message.id.fromMe || message.fromMe) {
+    try {
+      if (message.body.trim() === "/away") {
+        isAwayMode = true;
+        await message.reply(`Away Status: ${isAwayMode}`);
+        return;
+      } else if (message.body.trim() === "/online") {
+        isAwayMode = false;
+        await message.reply(`Away Status: ${isAwayMode}`);
+        return;
+      }
+    } catch (error) {
+      console.error("Error replying to message:", error);
     }
   }
 });
@@ -85,34 +94,39 @@ client.on("message", async (message) => {
   if (message.from.endsWith("@c.us")) {
     const senderNumber = message.from.split("@")[0]; // Extract the number before '@c.us'
     if (isAwayMode && AWAY_MODE_NUMBERS.includes(senderNumber)) {
-      if (message.type === MessageTypes.TEXT) {
-        // Save the received message to the conversation history
-        // await saveMessage(senderNumber, { sender: "user", text: message.body });
-        const fallbackMessage =
-          senderNumber === GF_PHONE_NUMBER
-            ? "Babe, I'm busy right now. I'll get back to you later. Okay. Love you 💖"
-            : "Can't talk rn. I'll get back later.";
-        // const aiResponse = await generateAIChat(
-        //   senderNumber,
-        //   message.body,
-        //   fallbackMessage
-        // );
-        const aiResponse = await generateAIMessage(
-          `This is a message from my contact on my WhatsApp. Please reply casually in a conversational way by letting d person think it is me and not AI. Dont use emojis: "${message.body}"`,
-          fallbackMessage
-        );
-        // Send the AI-generated response back to the sender
-        await client.sendMessage(message.from, aiResponse);
-      } else {
-        await client.sendMessage(message.from, "Uhmm...");
+      try {
+        if (message.type === MessageTypes.TEXT) {
+          // Save the received message to the conversation history
+          await saveMessage(senderNumber, {
+            sender: "user",
+            text: message.body,
+          });
+          const fallbackMessage =
+            senderNumber === GF_PHONE_NUMBER
+              ? "Babe, I'm busy right now. I'll get back to you later. Okay. Love you 💖"
+              : "Can't talk rn. I'll get back later.";
+          const aiResponse = await generateAIChat(
+            senderNumber,
+            message.body,
+            fallbackMessage
+          );
+          // const aiResponse = await generateAIMessage(
+          //   `Here is a message from my contact on my WhatsApp. Please reply casually in a conversational way by letting d person think it is me and not AI. Dont use emojis:
+          //   "${message.body}"`,
+          //   fallbackMessage
+          // );
+          // Send the AI-generated response back to the sender
+          await client.sendMessage(message.from, aiResponse);
+        } else {
+          await client.sendMessage(
+            message.from,
+            "Uhmm... I can only reply to text messages."
+          );
+        }
+        await logBotSentMessage(client, message.from, senderNumber);
+      } catch (error) {
+        console.error("Error auto-replying message:", error);
       }
-      const contact = await client.getContactById(message.from);
-      const contactName =
-        contact.pushname ||
-        contact.verifiedName ||
-        contact.name ||
-        senderNumber;
-      console.log(`Auto reply sent to ${contactName}`);
     }
   }
 });
@@ -124,12 +138,7 @@ client.on("remote_session_saved", () => {
   );
 });
 
-const app = express();
 const PORT = process.env.PORT || 3000;
-
-app.get("/", (req, res) => {
-  res.send("WhatsApp Service is running");
-});
 
 const startApp = async () => {
   if (!process.env.MONGODB_URI) {
@@ -138,13 +147,14 @@ const startApp = async () => {
   }
   try {
     await mongoose.connect(process.env.MONGODB_URI);
+    console.log("Connected to MongoDB");
     await client.initialize();
-
-    app.listen(PORT, () => {
-      console.log(`Express server listening on port ${PORT}`);
-    });
+    console.log("WhatsApp Client initialized");
+    // app.listen(PORT, () => {
+    //   console.log(`Express server listening on port ${PORT}`);
+    // });
   } catch (error) {
-    console.error("Error connecting to MongoDB:", error);
+    console.error("Error starting the app:", error);
     process.exit(1);
   }
 };

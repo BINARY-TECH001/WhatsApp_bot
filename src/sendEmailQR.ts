@@ -44,7 +44,6 @@ const sendEmailWithQRCode = async (qrCodePath: string) => {
     lastEmailSentTime = currentTime; // Update the last email sent time
   } catch (error) {
     console.error("Error sending QR code email:", error);
-    process.exit(1);
   }
 };
 

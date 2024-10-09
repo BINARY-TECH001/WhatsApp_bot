@@ -1,4 +1,5 @@
 import { Client } from "whatsapp-web.js";
+import logBotSentMessage from "./logBotSentMessage";
 
 const sanitizeNumber = (number: string): string => {
   // Remove any non-digit characters from the number
@@ -15,15 +16,11 @@ const sendMessage = async (client: Client, number: string, message: string) => {
   try {
     const response = await client.sendMessage(sanitizedNumber, message); // Await the message sending
     if (response.id.fromMe) {
-      console.log(`Message sent to ${sanitizedNumber}: ${response.id.id}`);
+      await logBotSentMessage(client, sanitizedNumber, number);
     }
   } catch (error) {
     console.error(`Failed to send message to ${sanitizedNumber}:`, error);
   }
-  const contact = await client.getContactById(sanitizedNumber);
-  const contactName =
-    contact.pushname || contact.verifiedName || contact.name || sanitizedNumber;
-  console.log(`Auto Message sent to ${contactName}`);
 };
 
 export default sendMessage;
