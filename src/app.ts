@@ -9,7 +9,7 @@ import { saveMessage } from "./conversationHistory";
 import generateAndScheduleMessagesForCrush, {
   setupDailyReset,
 } from "./scheduleToMyCrushes";
-import generateAIMessage from "./generateAIMessage";
+// import generateAIMessage from "./generateAIMessage";
 import sendEmailWithQRCode from "./sendEmailQR";
 import logBotSentMessage from "./logBotSentMessage";
 
