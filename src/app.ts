@@ -5,7 +5,7 @@ import { MongoStore } from "wwebjs-mongo";
 import qrcode from "qrcode";
 import mongoose from "mongoose";
 // import generateAIChat from "./generateAIChat";
-import { saveMessage } from "./conversationHistory";
+// import { saveMessage } from "./conversationHistory";
 import generateAndScheduleMessagesForCrush, {
   setupDailyReset,
 } from "./scheduleToMyCrushes";
@@ -35,11 +35,22 @@ const client = new Client({
   }),
 });
 
+let isAuthenticated = false;
+let isAwayMode = true;
+
+// Listen for the authenticated event
+client.on("authenticated", () => {
+  console.log("Client is authenticated");
+  isAuthenticated = true;
+});
+
 // Generate QR code for WhatsApp Web
 client.on("qr", async (qr) => {
-  const qrCodePath = `./qrcode.png`;
-  await qrcode.toFile(qrCodePath, qr);
-  await sendEmailWithQRCode(qrCodePath);
+  if (!isAuthenticated) {
+    const qrCodePath = `./qrcode.png`;
+    await qrcode.toFile(qrCodePath, qr);
+    await sendEmailWithQRCode(qrCodePath);
+  }
 });
 
 // Once authenticated
@@ -53,15 +64,14 @@ client.on("ready", async () => {
   setupDailyReset(client);
 });
 
-let isAwayMode = true;
 client.on("message_create", async (message) => {
   // Check if the message is from your number
   if (message.fromMe) {
-    if (message.body.trim() === "/away") {
+    if (message.body.trim().toLowerCase() === "/away") {
       isAwayMode = true;
       await message.reply(`Away Status: ${isAwayMode}`);
       return;
-    } else if (message.body.trim() === "/online") {
+    } else if (message.body.trim().toLowerCase() === "/online") {
       isAwayMode = false;
       await message.reply(`Away Status: ${isAwayMode}`);
       return;
@@ -76,7 +86,7 @@ client.on("message", async (message) => {
     if (isAwayMode && AWAY_MODE_NUMBERS.includes(senderNumber)) {
       if (message.type === MessageTypes.TEXT) {
         // Save the received message to the conversation history
-        await saveMessage(senderNumber, { sender: "user", text: message.body });
+        // await saveMessage(senderNumber, { sender: "user", text: message.body });
         const fallbackMessage =
           senderNumber === GF_PHONE_NUMBER
             ? "Babe, I'm busy right now. I'll get back to you later. Okay. Love you 💖"

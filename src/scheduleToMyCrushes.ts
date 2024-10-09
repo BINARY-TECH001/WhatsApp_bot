@@ -2,7 +2,7 @@ import schedule from "node-schedule";
 import scheduleMessages, { type MessageSchedule } from "./scheduler";
 import generateAIMessage from "./generateAIMessage";
 import { Client } from "whatsapp-web.js";
-import Schedule from "./scheduleModel";
+import Schedule from "./models/Schedule";
 
 const CRUSH_PHONE_NUMBERS = process.env.CRUSH_PHONE_NUMBERS
   ? process.env.CRUSH_PHONE_NUMBERS.split(",").map((num) => num.trim())
