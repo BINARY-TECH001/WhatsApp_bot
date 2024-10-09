@@ -14,3 +14,6 @@ build/
 
 conversationHistory.json
 previousSchedules.json
+
+# Ignore the QR code file
+qrcode.png

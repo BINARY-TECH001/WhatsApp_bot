@@ -3,16 +3,13 @@ import nodemailer from "nodemailer";
 // Function to send email
 const sendEmailWithQRCode = async (qrCodePath: string) => {
   const transporter = nodemailer.createTransport({
-    host: "smtp-mail.outlook.com",
-    service: "Outlook365",
-    port: 587,
-    tls: {
-      ciphers: "SSLv3",
-      rejectUnauthorized: false,
-    },
+    host: process.env.EMAIL_HOST,
+    service: "Gmail",
+    port: 465,
+    secure: true,
     auth: {
       user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
+      pass: process.env.APP_PASSWORD,
     },
   });
 
