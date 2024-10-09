@@ -90,21 +90,28 @@ client.on("message", async (message) => {
         const fallbackMessage =
           senderNumber === GF_PHONE_NUMBER
             ? "Babe, I'm busy right now. I'll get back to you later. Okay. Love you 💖"
-            : "I'm coming...";
+            : "Can't talk rn. I'll get back later.";
         // const aiResponse = await generateAIChat(
         //   senderNumber,
         //   message.body,
         //   fallbackMessage
         // );
         const aiResponse = await generateAIMessage(
-          `Here is a message from my contact on my WhatsApp. Please reply casually in a conversational way Let d person think it is me and not AI. The response shouldnt be so long: "${message.body}"`,
+          `This is a message from my contact on my WhatsApp. Please reply casually in a conversational way by letting d person think it is me and not AI. Dont use emojis: "${message.body}"`,
           fallbackMessage
         );
         // Send the AI-generated response back to the sender
         await client.sendMessage(message.from, aiResponse);
       } else {
-        await client.sendMessage(message.from, "Uhmm..");
+        await client.sendMessage(message.from, "Uhmm...");
       }
+      const contact = await client.getContactById(message.from);
+      const contactName =
+        contact.pushname ||
+        contact.verifiedName ||
+        contact.name ||
+        senderNumber;
+      console.log(`Auto reply sent to ${contactName}`);
     }
   }
 });

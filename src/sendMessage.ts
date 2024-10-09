@@ -20,6 +20,10 @@ const sendMessage = async (client: Client, number: string, message: string) => {
   } catch (error) {
     console.error(`Failed to send message to ${sanitizedNumber}:`, error);
   }
+  const contact = await client.getContactById(sanitizedNumber);
+  const contactName =
+    contact.pushname || contact.verifiedName || contact.name || sanitizedNumber;
+  console.log(`Auto Message sent to ${contactName}`);
 };
 
 export default sendMessage;

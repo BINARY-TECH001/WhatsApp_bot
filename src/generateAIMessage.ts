@@ -24,7 +24,7 @@ const generateAIMessage = async (
 
   try {
     const result = await model.generateContent(prompt);
-    console.log(result.response.text());
+    // console.log(result.response.text());
     return result.response.text();
   } catch (error) {
     console.error("Error getting AI message:", error);
