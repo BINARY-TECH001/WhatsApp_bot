@@ -1,3 +1,4 @@
+import express from "express";
 import dotenv from "dotenv";
 dotenv.config();
 import { Client, MessageTypes, RemoteAuth } from "whatsapp-web.js";
@@ -123,6 +124,13 @@ client.on("remote_session_saved", () => {
   );
 });
 
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.get("/", (req, res) => {
+  res.send("WhatsApp Service is running");
+});
+
 const startApp = async () => {
   if (!process.env.MONGODB_URI) {
     console.error("Error: MONGODB_URI environment variable is not set.");
@@ -130,10 +138,14 @@ const startApp = async () => {
   }
   try {
     await mongoose.connect(process.env.MONGODB_URI);
-    await client.initialize(); // Initialize the client after successful MongoDB connection
+    await client.initialize();
+
+    app.listen(PORT, () => {
+      console.log(`Express server listening on port ${PORT}`);
+    });
   } catch (error) {
     console.error("Error connecting to MongoDB:", error);
-    process.exit(1); // Exit the process if there's a MongoDB connection error
+    process.exit(1);
   }
 };
 
