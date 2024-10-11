@@ -31,7 +31,9 @@ const GF_PHONE_NUMBER = process.env.GF_PHONE_NUMBER;
 // Define the WhatsApp client
 const client = new Client({
   puppeteer: {
+    executablePath: "/usr/bin/chromium-browser",
     args: ["--no-sandbox", "--disable-setuid-sandbox"],
+    ignoreDefaultArgs: ["--disable-extensions"],
   },
   authStrategy: new RemoteAuth({
     store: new MongoStore({ mongoose: mongoose }),
