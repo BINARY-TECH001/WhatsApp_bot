@@ -15,18 +15,18 @@ import logBotSentMessage from "./logBotSentMessage";
 
 // Load environment variables
 const GF_PHONE_NUMBER = process.env.GF_PHONE_NUMBER;
-const CRUSH_PHONE_NUMBERS = process.env.CRUSH_PHONE_NUMBERS
-  ? process.env.CRUSH_PHONE_NUMBERS.split(",").map((num) => num.trim())
-  : [];
-const OTHER_NUMBERS = process.env.OTHER_NUMBERS
-  ? process.env.OTHER_NUMBERS.split(",").map((num) => num.trim())
-  : [];
+// const CRUSH_PHONE_NUMBERS = process.env.CRUSH_PHONE_NUMBERS
+//   ? process.env.CRUSH_PHONE_NUMBERS.split(",").map((num) => num.trim())
+//   : [];
+// const OTHER_NUMBERS = process.env.OTHER_NUMBERS
+//   ? process.env.OTHER_NUMBERS.split(",").map((num) => num.trim())
+//   : [];
 
-const AWAY_MODE_NUMBERS = [
-  GF_PHONE_NUMBER,
-  ...CRUSH_PHONE_NUMBERS,
-  ...OTHER_NUMBERS,
-]; // List of numbers to respond to in away mode
+// const AWAY_MODE_NUMBERS = [
+//   GF_PHONE_NUMBER,
+//   ...CRUSH_PHONE_NUMBERS,
+//   ...OTHER_NUMBERS,
+// ]; // List of numbers to respond to in away mode
 
 // Define the WhatsApp client
 const client = new Client({
@@ -93,7 +93,15 @@ client.on("message", async (message) => {
   // Check if the message is from a personal chat (not a group chat) ans not status
   if (message.from.endsWith("@c.us")) {
     const senderNumber = message.from.split("@")[0]; // Extract the number before '@c.us'
-    if (isAwayMode && AWAY_MODE_NUMBERS.includes(senderNumber)) {
+
+    // Check if the message is older than a certain threshold (e.g., 5 minutes)
+    const messageAgeInMinutes = (Date.now() / 1000 - message.timestamp) / 60;
+    if (messageAgeInMinutes > 5) {
+      console.log(`Skipping old message from ${senderNumber}`);
+      return;
+    }
+
+    if (isAwayMode) {
       try {
         if (message.type === MessageTypes.TEXT) {
           // Save the received message to the conversation history

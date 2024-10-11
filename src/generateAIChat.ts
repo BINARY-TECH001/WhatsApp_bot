@@ -21,9 +21,9 @@ const generateAIChat = async (
   try {
     // Send the user's message to the AI and get a response
     const result = await chat.sendMessage(
-      `Here is a the message from a contact on my WhatsApp. Please reply casually and not like an AI: ${userMessage}`
+      `Here is a the message from a contact on my WhatsApp. Please reply casually and not like an AI:
+      "${userMessage}"`
     );
-
     // Add the AI's response to the conversation history
     const aiResponse = result.response.text();
 
