@@ -90,7 +90,7 @@ client.on("message_create", async (message) => {
 });
 
 client.on("message", async (message) => {
-  // Check if the message is from a personal chat (not a group chat) ans not status
+  // Check if the message is from a personal chat (not a group chat) and not status
   if (message.from.endsWith("@c.us")) {
     const senderNumber = message.from.split("@")[0]; // Extract the number before '@c.us'
 
@@ -146,8 +146,6 @@ client.on("remote_session_saved", () => {
   );
 });
 
-const PORT = process.env.PORT || 3000;
-
 const startApp = async () => {
   if (!process.env.MONGODB_URI) {
     console.error("Error: MONGODB_URI environment variable is not set.");
@@ -158,6 +156,7 @@ const startApp = async () => {
     console.log("Connected to MongoDB");
     await client.initialize();
     console.log("WhatsApp Client initialized");
+
     // app.listen(PORT, () => {
     //   console.log(`Express server listening on port ${PORT}`);
     // });
