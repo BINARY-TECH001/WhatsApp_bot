@@ -30,6 +30,9 @@ const GF_PHONE_NUMBER = process.env.GF_PHONE_NUMBER;
 
 // Define the WhatsApp client
 const client = new Client({
+  puppeteer: {
+    args: ["--no-sandbox", "--disable-setuid-sandbox"],
+  },
   authStrategy: new RemoteAuth({
     store: new MongoStore({ mongoose: mongoose }),
     backupSyncIntervalMs: 300000,
@@ -167,3 +170,38 @@ const startApp = async () => {
 };
 
 startApp();
+
+// import express from "express";
+// import fs from "fs";
+// import path from "path";
+
+// ... existing code ...
+
+// const app = express();
+// const PORT = process.env.PORT || 3000;
+
+// // Middleware to log console output to a file
+// const logFilePath = path.join(__dirname, "logs.txt");
+// const logStream = fs.createWriteStream(logFilePath, { flags: "a" });
+// const originalConsoleLog = console.log;
+// console.log = function (...args) {
+//   originalConsoleLog.apply(console, args);
+//   logStream.write(args.join(" ") + "\n");
+// };
+
+// // Route to view logs
+// app.get("/logs", (req, res) => {
+//   fs.readFile(logFilePath, "utf8", (err, data) => {
+//     if (err) {
+//       return res.status(500).send("Error reading logs.");
+//     }
+//     res.send(`<pre>${data}</pre>`);
+//   });
+// });
+
+// // Start the Express server
+// app.listen(PORT, () => {
+//   console.log(`Express server listening on port ${PORT}`);
+// });
+
+// ... existing code ...
