@@ -1,4 +1,7 @@
+import express from "express";
 import dotenv from "dotenv";
+import fs from "fs";
+import path from "path";
 dotenv.config();
 import { Client, MessageTypes, RemoteAuth } from "whatsapp-web.js";
 import { MongoStore } from "wwebjs-mongo";
@@ -13,25 +16,43 @@ import generateAndScheduleMessagesForCrush, {
 import sendEmailWithQRCode from "./sendEmailQR";
 import logBotSentMessage from "./logBotSentMessage";
 
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
 // Load environment variables
 const GF_PHONE_NUMBER = process.env.GF_PHONE_NUMBER;
-// const CRUSH_PHONE_NUMBERS = process.env.CRUSH_PHONE_NUMBERS
-//   ? process.env.CRUSH_PHONE_NUMBERS.split(",").map((num) => num.trim())
-//   : [];
-// const OTHER_NUMBERS = process.env.OTHER_NUMBERS
-//   ? process.env.OTHER_NUMBERS.split(",").map((num) => num.trim())
-//   : [];
+const CRUSH_PHONE_NUMBERS = process.env.CRUSH_PHONE_NUMBERS
+  ? process.env.CRUSH_PHONE_NUMBERS.split(",").map((num) => num.trim())
+  : [];
+const OTHER_NUMBERS = process.env.OTHER_NUMBERS
+  ? process.env.OTHER_NUMBERS.split(",").map((num) => num.trim())
+  : [];
 
-// const AWAY_MODE_NUMBERS = [
-//   GF_PHONE_NUMBER,
-//   ...CRUSH_PHONE_NUMBERS,
-//   ...OTHER_NUMBERS,
-// ]; // List of numbers to respond to in away mode
+const AWAY_MODE_NUMBERS = [
+  GF_PHONE_NUMBER,
+  ...CRUSH_PHONE_NUMBERS,
+  ...OTHER_NUMBERS,
+]; // List of numbers to respond to in away mode
 
-// Define the WhatsApp client
+// Define the WhatsApp client for windows
+// const client = new Client({
+//   puppeteer: {
+//     executablePath: "/usr/bin/chromium-browser",
+//     args: ["--no-sandbox", "--disable-setuid-sandbox"],
+//     ignoreDefaultArgs: ["--disable-extensions"],
+//   },
+//   authStrategy: new RemoteAuth({
+//     store: new MongoStore({ mongoose: mongoose }),
+//     backupSyncIntervalMs: 300000,
+//   }),
+// });
+
+// Define the WhatsApp client for Mac
 const client = new Client({
   puppeteer: {
-    executablePath: "/usr/bin/chromium-browser",
+    executablePath:
+      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     args: ["--no-sandbox", "--disable-setuid-sandbox"],
     ignoreDefaultArgs: ["--disable-extensions"],
   },
@@ -75,7 +96,7 @@ client.on("ready", async () => {
 });
 
 client.on("message_create", async (message) => {
-  // console.log(message);
+  console.log(message);
   // Check if the message is from your number
   if (message.id.fromMe || message.fromMe) {
     try {
@@ -95,6 +116,7 @@ client.on("message_create", async (message) => {
 });
 
 client.on("message", async (message) => {
+  console.log("Message emitting...")
   // Check if the message is from a personal chat (not a group chat) and not status
   if (message.from.endsWith("@c.us")) {
     const senderNumber = message.from.split("@")[0]; // Extract the number before '@c.us'
@@ -162,6 +184,31 @@ const startApp = async () => {
     await client.initialize();
     console.log("WhatsApp Client initialized");
 
+    const PORT = process.env.PORT || 3000;
+
+    // Middleware to log console output to a file
+    const logFilePath = path.join(__dirname, "logs.txt");
+    const logStream = fs.createWriteStream(logFilePath, { flags: "a" });
+    const originalConsoleLog = console.log;
+    console.log = function (...args) {
+      originalConsoleLog.apply(console, args);
+      logStream.write(args.join(" ") + "\n");
+    };
+
+    // Route to view logs
+    app.get("/logs", (req, res) => {
+      fs.readFile(logFilePath, "utf8", (err, data) => {
+        if (err) {
+          return res.status(500).send("Error reading logs.");
+        }
+        res.send(`<pre>${data}</pre>`);
+      });
+    });
+
+    // Start the Express server
+    app.listen(PORT, () => {
+      console.log(`Express server listening on port ${PORT}`);
+    });
     // app.listen(PORT, () => {
     //   console.log(`Express server listening on port ${PORT}`);
     // });
@@ -205,5 +252,3 @@ startApp();
 // app.listen(PORT, () => {
 //   console.log(`Express server listening on port ${PORT}`);
 // });
-
-// ... existing code ...

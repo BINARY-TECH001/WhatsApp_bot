@@ -1,0 +1,71 @@
+Express server listening on port 3000
+QR code email sent successfully.
+Client is authenticated
+Express server listening on port 3000
+QR code email sent successfully.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+QR code email sent successfully.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+QR code email sent successfully.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+QR code email sent successfully.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+QR code email sent successfully.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+QR code email sent successfully.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+QR code email sent successfully.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Email already sent recently. Skipping sending another email.
+Express server listening on port 3000
+QR code email sent successfully.
+Client is authenticated
+Express server listening on port 3000
+QR code email sent successfully.
+Client is authenticated

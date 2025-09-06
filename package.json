@@ -16,6 +16,7 @@
   "dependencies": {
     "@google/generative-ai": "^0.21.0",
     "dotenv": "^16.4.5",
+    "express": "^5.1.0",
     "install": "^0.13.0",
     "mongoose": "^8.7.0",
     "node-schedule": "^2.1.1",
@@ -27,6 +28,7 @@
     "wwebjs-mongo": "^1.1.0"
   },
   "devDependencies": {
+    "@types/express": "^5.0.3",
     "@types/node": "^22.7.4",
     "@types/node-schedule": "^2.1.7",
     "@types/nodemailer": "^6.4.16",
